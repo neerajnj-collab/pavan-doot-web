@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2540" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Pavan Doot · KMRL Feeder Bus</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="side-brand">
+          <div class="logo-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="3" width="16" height="14" rx="3" />
+              <line x1="4" y1="11" x2="20" y2="11" />
+              <circle cx="8" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
+              <circle cx="16" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <h1>Pavan Doot</h1>
+            <p>KMRL Feeder Bus</p>
+          </div>
+        </div>
+
+        <nav class="side-nav">
+          <button type="button" class="side-btn active" data-tab="live">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>
+            Live Monitor
+          </button>
+          <button type="button" class="side-btn" data-tab="map">
+            <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
+            Route Map
+          </button>
+          <button type="button" class="side-btn" data-tab="dispatch">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+            Dispatches
+          </button>
+          <button type="button" class="side-btn" data-tab="fleet">
+            <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="2" /><line x1="4" y1="11" x2="20" y2="11" /><circle cx="8" cy="19" r="1.5" /><circle cx="16" cy="19" r="1.5" /></svg>
+            Fleet &amp; Model
+          </button>
+        </nav>
+      </div>
+
+      <div class="side-footer">
+        <button type="button" class="pill-sim full" id="btnSimDesktop">Test Scenario</button>
+        <button type="button" class="btn-side-ghost" id="btnRefreshDesktop">Refresh Live Weather</button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-box sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="14" rx="3" />
+            <line x1="4" y1="11" x2="20" y2="11" />
+            <circle cx="8" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="16" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Pavan Doot</div>
+          <div class="brand-sub">KMRL Feeder Bus · Kochi</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="pill-sim" id="btnSimMobile">Scenario</button>
+        <button type="button" class="icon-btn" id="btnRefreshMobile" title="Refresh live weather">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="workspace">
+      <div class="container">
+
+        <div class="sim-banner" id="simBanner">
+          <span id="simBannerText">Viewing custom scenario</span>
+          <button type="button" class="sim-reset" id="btnResetLive">Return to live</button>
+        </div>
+
+        <!-- TAB 1: LIVE MONITOR -->
+        <section id="view-live" class="view active">
+          <div class="hero">
+            <div class="hero-top">
+              <div>
+                <div class="live-chip" id="modeBadge"><span class="live-dot"></span>Auto · Live Kochi</div>
+                <div class="hero-clock" id="heroClock">--:--</div>
+                <div class="hero-date" id="heroDate">Detecting Kochi time &amp; calendar…</div>
+              </div>
+              <div class="weather-widget">
+                <div class="weather-icon" id="weatherSvg"></div>
+                <div>
+                  <div class="weather-temp" id="wTemp">--°C</div>
+                  <div class="weather-meta" id="wDesc">Fetching Open-Meteo…</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-stats">
+              <div class="h-stat">
+                <div class="h-stat-lbl">Surge Alerts</div>
+                <div class="h-stat-val" id="statSurges">0 / 6</div>
+                <div class="h-stat-sub" id="statSurgeSub">All corridors normal</div>
+              </div>
+              <div class="h-stat">
+                <div class="h-stat-lbl">Avg Bus Load</div>
+                <div class="h-stat-val" id="statLoad">-- / 50</div>
+                <div class="h-stat-sub" id="statLoadSub">Estimated (simulated)</div>
+              </div>
+              <div class="h-stat">
+                <div class="h-stat-lbl">Active e-Buses</div>
+                <div class="h-stat-val">12</div>
+                <div class="h-stat-sub">32 seated · 18 standing</div>
+              </div>
+              <div class="h-stat">
+                <div class="h-stat-lbl">Standby Sent</div>
+                <div class="h-stat-val" id="statStandby">0</div>
+                <div class="h-stat-sub" id="statWeatherSrc">Open-Meteo Kochi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert-strip" id="alertStrip">
+            <div>
+              <strong id="alertTitle">Surge detected</strong>
+              <span id="alertSub">Keep standby feeder buses ready at pickup hubs.</span>
+            </div>
+            <button type="button" class="btn-white" id="btnQuickDispatch">Dispatch Now</button>
+          </div>
+
+          <div class="sec-head">
+            <h2>Feeder Bus Corridors</h2>
+            <span id="lastUpdated">Auto-synced</span>
+          </div>
+          <div class="corridor-grid" id="corridorGrid"></div>
+        </section>
+
+        <!-- TAB 2: ROUTE MAP -->
+        <section id="view-map" class="view">
+          <div class="map-layout">
+            <div class="map-card">
+              <div class="map-toolbar">
+                <div class="seg">
+                    <button type="button" id="btnMapStreet" class="active">Street Map</button>
+                    <button type="button" id="btnMapSchematic">Transit Map</button>
+                </div>
+                <span class="map-meta" id="mapMeta">6 corridors · 12 e-buses</span>
+              </div>
+              <div class="chip-row" id="mapChips">
+                <button type="button" class="f-chip active" data-route="ALL">All Routes</button>
+              </div>
+              <div class="map-stage">
+                <div id="schematicWrap">
+                  <svg id="schematicSvg" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div id="leafletMap"></div>
+                <div class="map-note-toast" id="mapToast"></div>
+                <div class="map-legend">
+                  <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>Normal</span>
+                  <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>Moderate</span>
+                  <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span>Surge</span>
+                  <span class="leg-item"><span class="leg-dot" style="background:#38bdf8;"></span>Metro Link</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-panel">
+              <div class="sec-head flush">
+                <h2>Corridors</h2>
+                <span id="mapSurgeNote">Tap to filter</span>
+              </div>
+              <div id="mapSideList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: DISPATCHES & LOGS -->
+        <section id="view-dispatch" class="view">
+          <div class="toolbar">
+            <div class="seg">
+              <button type="button" id="logTabActive" class="active">Dispatches</button>
+              <button type="button" id="logTabSurge">Surge Alerts</button>
+              <button type="button" id="logTabAll">All Checks</button>
+            </div>
+            <div class="tool-actions">
+              <button type="button" class="btn-outline" id="btnExportCsv">Export CSV</button>
+              <button type="button" class="btn-outline danger" id="btnClearLogs">Clear</button>
+            </div>
+          </div>
+          <div id="logsContainer"></div>
+        </section>
+
+        <!-- TAB 4: FLEET & MODEL -->
+        <section id="view-fleet" class="view">
+          <div class="sec-head flush">
+            <h2>Model Performance</h2>
+            <span>Gradient Boosting · 2,500 trips</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><span>Test Accuracy</span><strong id="mAcc">—</strong></div>
+            <div class="kpi"><span>Macro F1</span><strong id="mF1">—</strong></div>
+            <div class="kpi"><span>5-Fold CV F1</span><strong id="mCv">—</strong></div>
+            <div class="kpi"><span>Surge Recall</span><strong id="mRecall">—</strong></div>
+            <div class="kpi"><span>ROC-AUC</span><strong id="mAuc">—</strong></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="sec-head flush">
+              <h2>Confusion Matrix (500 Held-Out Trips)</h2>
+              <span>Threshold: 70 score</span>
+            </div>
+            <div class="cm-grid">
+              <div class="cm-cell good"><strong id="cmTN">—</strong><span>True Normal</span></div>
+              <div class="cm-cell"><strong id="cmFP">—</strong><span>False Alarm</span></div>
+              <div class="cm-cell"><strong id="cmFN">—</strong><span>Missed Surge</span></div>
+              <div class="cm-cell good"><strong id="cmTP">—</strong><span>Surge Caught</span></div>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <h2>Pavan Doot Electric Fleet (12 Buses)</h2>
+            <span>32 seated + 18 standing = 50 max</span>
+          </div>
+          <div class="bus-grid" id="busGrid"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="live">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>
+        Live
+      </button>
+      <button type="button" class="nav-btn" data-tab="map">
+        <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
+        Map
+      </button>
+      <button type="button" class="nav-btn" data-tab="dispatch">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+        Dispatch
+      </button>
+      <button type="button" class="nav-btn" data-tab="fleet">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="2" /><line x1="4" y1="11" x2="20" y2="11" /><circle cx="8" cy="19" r="1.5" /><circle cx="16" cy="19" r="1.5" /></svg>
+        Fleet
+      </button>
+    </nav>
+  </div>
+
+  <!-- Route Forecast Detail Modal -->
+  <div class="backdrop" id="detailModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h3 id="dTitle">—</h3>
+          <p id="dSub">—</p>
+        </div>
+        <button type="button" class="close-btn" id="closeDetail">&times;</button>
+      </div>
+      <div class="detail-top">
+        <span id="dBadge" class="badge normal">Normal</span>
+        <strong id="dRisk">—</strong>
+      </div>
+      <div class="cap-bar tall">
+        <div class="cap-seated" id="dSeated" style="width:0%"></div>
+        <div class="cap-standing" id="dStanding" style="width:0%"></div>
+      </div>
+      <div class="cap-legend mb">
+        <span id="dSeatTxt">—</span>
+        <span id="dStandTxt">—</span>
+      </div>
+      <div class="factor-chips" id="dFactors"></div>
+      <div class="chart-box">
+        <div class="chart-head">
+          <span>Today's Bus Risk Profile (6 AM – 10 PM)</span>
+          <span id="dPeak">—</span>
+        </div>
+        <svg id="dChart" viewBox="0 0 420 120" width="100%" height="120"></svg>
+      </div>
+      <button type="button" class="btn-primary" id="dDispatchBtn">Dispatch Standby e-Bus</button>
+    </div>
+  </div>
+
+  <!-- Scenario Simulator Modal -->
+  <div class="backdrop" id="simModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h3>Test a Scenario</h3>
+          <p>Override live Kochi conditions to test bus surges.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeSim">&times;</button>
+      </div>
+
+      <div class="field">
+        <label>Quick Preset</label>
+        <div class="preset-row">
+          <button type="button" class="f-chip" data-preset="monsoon">Monsoon Rush</button>
+          <button type="button" class="f-chip" data-preset="isl">ISL Match</button>
+          <button type="button" class="f-chip" data-preset="lulu">Lulu Sale</button>
+          <button type="button" class="f-chip" data-preset="onam">Onam Peak</button>
+          <button type="button" class="f-chip" data-preset="clear">Quiet Midday</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="simDay">Day Type</label>
+        <select id="simDay">
+          <option value="Weekday">Weekday</option>
+          <option value="Weekend">Weekend</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="simEvent">Occasion / Kerala Event</label>
+        <select id="simEvent">
+          <option value="Regular">Regular Day</option>
+          <option value="Infopark_Shift">Infopark Shift Change</option>
+          <option value="ISL_Match">ISL Match (JLN Stadium Kaloor)</option>
+          <option value="Lulu_Sale">Lulu Mall Sale (Edapally)</option>
+          <option value="Onam_Festival">Onam Festival</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="simHour">Time of Day <span id="simHourLbl">6:30 PM</span></label>
+        <input type="range" id="simHour" min="6" max="22.5" step="0.5" value="18.5" />
+      </div>
+
+      <div class="field">
+        <label for="simRain">Rainfall <span id="simRainLbl">12.0 mm</span></label>
+        <input type="range" id="simRain" min="0" max="45" step="0.5" value="12" />
+      </div>
+
+      <div class="field">
+        <label for="simMetro">Metro Transfer Rush</label>
+        <select id="simMetro">
+          <option value="1">Yes — Heavy feeder stop boarding</option>
+          <option value="0">No — Normal feeder stop flow</option>
+        </select>
+      </div>
+
+      <div class="sim-actions">
+        <button type="button" class="btn-outline center" id="btnSimBackLive">Use Live</button>
+        <button type="button" class="btn-primary" id="btnApplySim">Apply Scenario</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
